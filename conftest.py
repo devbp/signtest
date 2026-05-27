@@ -38,11 +38,13 @@ def login_page(browser_context):
 
 '''
 
-@pytest.fixture(scope="function")
-def open_page() :
+@pytest.fixture(scope="function",params=["chromium", "firefox", "webkit"])
+def open_page(request) :
+    browser_name=request.param
     with sync_playwright() as p:
         # 1. Setup: Launch browser and create context with video enabled
-        browser = p.chromium.launch(headless=False)
+        browser = getattr(p, browser_name).launch(headless=False)
+        #browser = p.webkit.launch(headless=False)
         context = browser.new_context(
             record_video_dir="videos/",
             record_video_size={"width": 1280, "height": 720}
@@ -61,7 +63,7 @@ def open_page() :
         
         # 5. Teardown: This runs AFTER the test completes
         # Saves the trace file named after the test execution
-        context.tracing.stop(path="trace.zip")
+        context.tracing.stop(path=f"{browser_name}_trace.zip")
         context.close()
         browser.close()
         

@@ -30,6 +30,7 @@ class LoginPage:
         self.googleloginbutton.is_visible()
         self.githubloginbutton.is_visible()
         self.signinbutton.is_visible()
+        self.login_page.screenshot(path="login_page.png")
         
 
         expect(self.header_locator).to_be_visible()
