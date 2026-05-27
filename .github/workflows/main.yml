@@ -1,0 +1,38 @@
+name: Playwright Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v5
+    
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        # Added pytest-xdist here to allow parallel execution threads
+        pip install pytest playwright pytest-playwright pytest-xdist
+        
+    - name: Install Playwright Browsers
+      run: playwright install --with-deps
+
+    # Running on multiple browsers in parallel
+    - name: Run your tests
+      run: pytest pagemodel.py --browser chromium --browser firefox --browser webkit -n auto --tracing=retain-on-failure
+        
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-traces
+        path: test-results/
