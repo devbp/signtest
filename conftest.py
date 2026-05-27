@@ -39,7 +39,7 @@ def login_page(browser_context):
 '''
 
 @pytest.fixture(scope="function")
-def login_page() :
+def open_page() :
     with sync_playwright() as p:
         # 1. Setup: Launch browser and create context with video enabled
         browser = p.chromium.launch(headless=False)
